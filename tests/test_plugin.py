@@ -53,7 +53,7 @@ def start(channel_open=True):
       testctx = { channel = chan }''')
     lua.execute(SRC)
     t.recv = lambda m: t.sockets[-1][1].on_text(json.dumps(m))
-    t.status = lambda: (t.commands["/moltorinobot"](g.testctx), t.chat.pop())[1]
+    t.status = lambda name="/moltorinobot": (t.commands[name](g.testctx), t.chat.pop())[1]
     def run(seconds):  # advance the clock, firing timers in order
         end = t.clock + seconds * 1000
         while (due := [x for x in t.timers if x[0] <= end]):
@@ -79,7 +79,8 @@ t.recv({"request": "Hello", "info": {}})
 sub = json.loads(t.sent[0]); assert sub["request"] == "Subscribe" and sub["events"]["General"] == ["Custom"], sub
 assert t.chat == ["Moltorino.bot: connected to Streamer.bot"]
 assert t.status() == "Moltorino.bot: connected to Streamer.bot. Warnings appear in me's chat."
-assert set(t.commands) == {"/moltorinobot", "/sbot", "/streamerbot"} and len(set(t.commands.values())) == 1
+assert set(t.commands) == {"/moltorinobot", "/sbot", "/streamerbot"}
+assert t.status("/sbot") == t.status("/streamerbot") == t.status()
 t.sockets[-1][1].on_close(); assert "not connected" in t.status()
 lost = "Moltorino.bot: not connected to Streamer.bot (retrying every 5 seconds)"
 t.run(5); assert len(t.sockets) == 2
