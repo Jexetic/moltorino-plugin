@@ -1,0 +1,8 @@
+{
+  "name": "7TV emotes",
+  "description": "Adds /7tv to search, add, remove and rename 7TV emotes in the channel you're in.",
+  "authors": ["Tyler"],
+  "version": "1.0.0",
+  "license": "MIT",
+  "permissions": [{ "type": "Network" }, { "type": "FilesystemRead" }]
+}
