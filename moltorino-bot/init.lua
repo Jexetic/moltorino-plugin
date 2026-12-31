@@ -78,7 +78,7 @@ local function set_status(new)
     local function show()
         if status ~= new then return end
         if my_channel() then
-            post("Ad warnings: " .. new)
+            post("Moltorino.bot: " .. new)
         else
             c2.later(show, 1000)
         end
@@ -227,10 +227,14 @@ local function connect()
     })
 end
 
-c2.register_command("/adwarnings", function(ctx)
+local function show_status(ctx)
     local where = my_channel() and "Warnings appear in " .. c2.current_account():login() .. "'s chat."
         or "Your own channel is not open in Moltorino, so warnings have nowhere to appear."
-    ctx.channel:add_system_message("Ad warnings: " .. status .. ". " .. where)
-end)
+    ctx.channel:add_system_message("Moltorino.bot: " .. status .. ". " .. where)
+end
+
+for _, name in ipairs({ "/moltorinobot", "/sbot", "/streamerbot" }) do
+    c2.register_command(name, show_status)
+end
 
 connect()
