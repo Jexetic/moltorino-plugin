@@ -10,14 +10,15 @@ messages in your own channel's tab, which only you can see. Countdowns tick down
 - `Hype train level 2 · 45% · 3:21 left` (new line per level), then `Hype train ended at level 2`
 
 - `New Twitch follower: Ann` and `New Kick follower: Bob`
-- `Ad warnings: connected to Streamer.bot` when Moltorino starts, and again whenever the connection drops or returns.
+- `Moltorino.bot: connected to Streamer.bot` when Moltorino starts, and again whenever the connection drops or returns.
 
 ## Install
 
 1. In Moltorino, open **Settings → Plugins**, tick **Enable plugins**, and click the **Plugins directory** link.
-2. Unzip [`ad-warnings.zip`](ad-warnings.zip) into that folder, so you have `Plugins\ad-warnings\init.lua`.
-3. Restart Moltorino, go back to **Settings → Plugins** and enable **Ad warnings**.
-4. Your chat should show `Ad warnings: connected to Streamer.bot`. If nothing appears, type `/adwarnings` in any chat to see why.
+2. Unzip [`moltorino-bot.zip`](moltorino-bot.zip) into that folder, so you have `Plugins\moltorino-bot\init.lua`.
+3. If you had the old **Ad warnings** version, delete `Plugins\ad-warnings`, or every line will post twice.
+4. Restart Moltorino, go back to **Settings → Plugins** and enable **Moltorino.bot**.
+5. Your chat should show `Moltorino.bot: connected to Streamer.bot`. If nothing appears, type `/moltorinobot`, `/sbot` or `/streamerbot` in any chat to see why.
 
 ## What it needs
 
@@ -30,7 +31,7 @@ messages in your own channel's tab, which only you can see. Countdowns tick down
 
 - Checked against Moltorino source `5af39aa` (2026-12-21): a Chatterino7 fork, plugins compiled in by default but
   off in settings; `ws://` is accepted with the Network permission; no `os` library in the sandbox.
-- `WARN_AT` at the top of `ad-warnings/init.lua` sets which minutes get a warning.
+- `WARN_AT` at the top of `moltorino-bot/init.lua` sets which minutes get a warning.
 - Hype train field names come from @streamerbot/client 2.0.2 types; not yet seen in a real payload. Without the
   expected fields the plugin only posts "Hype train started".
 - Lines are replaced in place, so they scroll away with chat like any other message.
