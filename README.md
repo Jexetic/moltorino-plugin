@@ -7,9 +7,9 @@ messages in your own channel's tab, which only you can see. Countdowns tick down
 - `Ad break running · 1:12 left`, then `Ad break over`. A snooze turns the warning into `Ad break snoozed`.
 - `Hype train level 2 · 45% · 3:21 left` (new line per level), then `Hype train ended at level 2`
 
-- `New Twitch follower: Ann` and `New Kick follower: Bob`. Follows within 10 seconds of the last one share a line:
-  `3 new followers · Twitch: Ann, Cat · Kick: Bob`. Past 5, the count goes on and only the latest names show:
-  `12 new followers, latest 5 · Twitch: Dan, Eve, Fay · Kick: Gus, Hal`
+- `New Twitch follower: Ann` and `New Kick follower: Bob`. Follows within 10 seconds of the last one on the
+  same platform share a line: `2 new Twitch followers: Ann, Cat`. Past 5, the count goes on and only the latest names
+  show: `12 new Twitch followers, latest 5: Dan, Eve, Fay, Gus, Hal`
 - `Moltorino.bot: connected to Streamer.bot` when Moltorino starts, and again whenever the connection drops or returns.
 
 ## Install

@@ -30,7 +30,7 @@ local function mmss(ms)
     return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 
-local lines = {} -- the latest "ad", "train" and "follow" chat lines, which can still change
+local lines = {} -- the latest "ad", "train", "Twitch" and "Kick" (follower) chat lines, which can still change
 
 -- Looks like Moltorino's own system messages. (add_system_message can't be used: it doesn't
 -- return the message, and only a message we hold can be replaced.)
@@ -167,28 +167,23 @@ local function hype_train(type, d)
 end
 
 -- The docs give targetUser (Twitch) and user (Kick); Streamer.bot's client library gives user_name (Twitch).
--- Follows in quick succession share one line, updated in place.
+-- Follows in quick succession share one line per platform, updated in place.
 local function follow(platform, d)
     local name = d.user_name or (d.targetUser or d.user or {}).name
-    local l = lines.follow
+    local l = lines[platform]
     if not l or now() - l.last > FOLLOW_GAP * 1000 or not l.channel:is_valid() then
         l = post("New " .. platform .. " follower" .. (name and ": " .. name or ""))
-        lines.follow = l
+        lines[platform] = l
         if not l then return end
         l.count, l.latest = 0, {}
     end
     l.last, l.count = now(), l.count + 1
-    table.insert(l.latest, { platform = platform, name = name or "someone" })
+    table.insert(l.latest, name or "someone")
     if #l.latest > FOLLOW_NAMES then table.remove(l.latest, 1) end
-    if l.count == 1 then return end
-
-    local names = { Twitch = {}, Kick = {} }
-    for _, f in ipairs(l.latest) do table.insert(names[f.platform], f.name) end
-    local text = l.count .. " new followers" .. (l.count > FOLLOW_NAMES and ", latest " .. FOLLOW_NAMES or "")
-    for _, p in ipairs({ "Twitch", "Kick" }) do
-        if #names[p] > 0 then text = text .. " · " .. p .. ": " .. table.concat(names[p], ", ") end
+    if l.count > 1 then
+        set_text(l, l.count .. " new " .. platform .. " followers"
+            .. (l.count > FOLLOW_NAMES and ", latest " .. FOLLOW_NAMES or "") .. ": " .. table.concat(l.latest, ", "))
     end
-    set_text(l, text)
 end
 
 local function on_text(data)
