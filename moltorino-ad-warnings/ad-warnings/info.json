@@ -1,0 +1,8 @@
+{
+  "name": "Ad warnings",
+  "description": "Posts Twitch ad and hype train countdowns and new followers from Streamer.bot in your own chat. Only you see them.",
+  "authors": ["Tyler"],
+  "version": "1.3.0",
+  "license": "MIT",
+  "permissions": [{ "type": "Network" }]
+}
