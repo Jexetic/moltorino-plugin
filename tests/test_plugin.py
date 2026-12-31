@@ -140,6 +140,14 @@ four = "4 new followers · Twitch: Ann, Cat, someone · Kick: Bob"
 assert t.chat == [four, "Hype train started"], t.chat
 t.run(11); follow("Twitch", {"user_name": "Dan"}); assert t.chat == [four, "Hype train started", "New Twitch follower: Dan"]
 
+# only the latest 5 names are shown, whichever platform they came from, and the count keeps going
+t = start(); follow("Kick", {"user": {"name": "Bob"}})
+for i in range(1, 5): follow("Twitch", {"user_name": f"T{i}"})
+assert t.chat == ["5 new followers · Twitch: T1, T2, T3, T4 · Kick: Bob"], t.chat
+follow("Kick", {"user": {"name": "Eve"}}); assert t.chat == ["6 new followers, latest 5 · Twitch: T1, T2, T3, T4 · Kick: Eve"], t.chat
+for i in range(5, 300): follow("Twitch", {"user_name": f"T{i}"})
+assert t.chat == ["301 new followers, latest 5 · Twitch: T295, T296, T297, T298, T299"], t.chat
+
 # connected before the channel's tab is open: the status waits for it
 t = start(channel_open=False); t.recv({"request": "Hello"}); t.run(3); assert not t.chat
 t.open_channel(); t.run(5); assert t.chat == ["Moltorino.bot: connected to Streamer.bot"] and not t.timers

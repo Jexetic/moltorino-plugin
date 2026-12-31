@@ -7,6 +7,7 @@ local json = require("chatterino.json")
 local URL = "ws://127.0.0.1:8080/"
 local WARN_AT = { [5] = true, [1] = true } -- Streamer.bot warns at 5, 4, 3, 2 and 1 min
 local FOLLOW_GAP = 10 -- a follow within this many seconds of the last one joins its line
+local FOLLOW_NAMES = 5 -- names shown in that line; the oldest make way for new ones
 
 local ws -- keep a reference: the socket closes when it is garbage collected
 local status = "connecting to Streamer.bot"
@@ -174,15 +175,18 @@ local function follow(platform, d)
         l = post("New " .. platform .. " follower" .. (name and ": " .. name or ""))
         lines.follow = l
         if not l then return end
-        l.count, l.names = 0, { Twitch = {}, Kick = {} }
+        l.count, l.latest = 0, {}
     end
     l.last, l.count = now(), l.count + 1
-    table.insert(l.names[platform], name or "someone")
+    table.insert(l.latest, { platform = platform, name = name or "someone" })
+    if #l.latest > FOLLOW_NAMES then table.remove(l.latest, 1) end
     if l.count == 1 then return end
 
-    local text = l.count .. " new followers"
+    local names = { Twitch = {}, Kick = {} }
+    for _, f in ipairs(l.latest) do table.insert(names[f.platform], f.name) end
+    local text = l.count .. " new followers" .. (l.count > FOLLOW_NAMES and ", latest " .. FOLLOW_NAMES or "")
     for _, p in ipairs({ "Twitch", "Kick" }) do
-        if #l.names[p] > 0 then text = text .. " · " .. p .. ": " .. table.concat(l.names[p], ", ") end
+        if #names[p] > 0 then text = text .. " · " .. p .. ": " .. table.concat(names[p], ", ") end
     end
     set_text(l, text)
 end
