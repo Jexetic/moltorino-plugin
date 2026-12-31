@@ -127,10 +127,27 @@ t.recv(train("End", data={})); assert len(t.chat) == 4
 
 # follows: documented Twitch and Kick payloads, the client library's Twitch one, and an empty one
 t = start(); follow = lambda source, d: t.recv({"event": {"source": source, "type": "Follow"}, "data": d})
-follow("Twitch", {"targetUser": {"id": "1", "login": "ann", "name": "Ann"}, "followedAt": "x"})
-follow("Kick", {"user": {"id": "1", "login": "bob", "name": "Bob"}, "timestamp": "x"})
-follow("Twitch", {"user_id": "1", "user_login": "cat", "user_name": "Cat"}); follow("Twitch", {})
+follow("Twitch", {"targetUser": {"id": "1", "login": "ann", "name": "Ann"}, "followedAt": "x"}); t.run(11)
+follow("Kick", {"user": {"id": "1", "login": "bob", "name": "Bob"}, "timestamp": "x"}); t.run(11)
+follow("Twitch", {"user_id": "1", "user_login": "cat", "user_name": "Cat"}); t.run(11); follow("Twitch", {})
 assert t.chat == ["New Twitch follower: Ann", "New Kick follower: Bob", "New Twitch follower: Cat", "New Twitch follower"], t.chat
+
+# follows within 10 seconds of each other share a line per platform, even with other lines posted in between
+t = start(); follow("Twitch", {"user_name": "Ann"}); t.run(8); follow("Twitch", {"user_name": "Cat"})
+assert t.chat == ["2 new Twitch followers: Ann, Cat"], t.chat
+follow("Kick", {"user": {"name": "Bob"}}); t.run(8); follow("Twitch", {}); follow("Kick", {"user": {"name": "Eve"}})
+both = ["3 new Twitch followers: Ann, Cat, someone", "2 new Kick followers: Bob, Eve"]
+assert t.chat == both, t.chat
+t.run(8); follow("Kick", {"user": {"name": "Gus"}}); t.run(3)  # a Kick follow doesn't keep the Twitch line going
+follow("Twitch", {"user_name": "Dan"})
+assert t.chat == [both[0], "3 new Kick followers: Bob, Eve, Gus", "New Twitch follower: Dan"], t.chat
+
+# only the latest 5 names are shown on each line, and the count keeps going
+t = start(); follow("Kick", {"user": {"name": "Bob"}})
+for i in range(1, 6): follow("Twitch", {"user_name": f"T{i}"})
+assert t.chat == ["New Kick follower: Bob", "5 new Twitch followers: T1, T2, T3, T4, T5"], t.chat
+for i in range(6, 301): follow("Twitch", {"user_name": f"T{i}"})
+assert t.chat == ["New Kick follower: Bob", "300 new Twitch followers, latest 5: T296, T297, T298, T299, T300"], t.chat
 
 # connected before the channel's tab is open: the status waits for it
 t = start(channel_open=False); t.recv({"request": "Hello"}); t.run(3); assert not t.chat

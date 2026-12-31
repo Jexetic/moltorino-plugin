@@ -6,6 +6,8 @@ local json = require("chatterino.json")
 
 local URL = "ws://127.0.0.1:8080/"
 local WARN_AT = { [5] = true, [1] = true } -- Streamer.bot warns at 5, 4, 3, 2 and 1 min
+local FOLLOW_GAP = 10 -- a follow within this many seconds of the last one joins its line
+local FOLLOW_NAMES = 5 -- names shown in that line; the oldest make way for new ones
 
 local ws -- keep a reference: the socket closes when it is garbage collected
 local status = "connecting to Streamer.bot"
@@ -28,7 +30,7 @@ local function mmss(ms)
     return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 
-local lines = {} -- the latest "ad" and "train" chat lines, which can still change
+local lines = {} -- the latest "ad", "train", "Twitch" and "Kick" (follower) chat lines, which can still change
 
 -- Looks like Moltorino's own system messages. (add_system_message can't be used: it doesn't
 -- return the message, and only a message we hold can be replaced.)
@@ -165,9 +167,23 @@ local function hype_train(type, d)
 end
 
 -- The docs give targetUser (Twitch) and user (Kick); Streamer.bot's client library gives user_name (Twitch).
+-- Follows in quick succession share one line per platform, updated in place.
 local function follow(platform, d)
     local name = d.user_name or (d.targetUser or d.user or {}).name
-    post("New " .. platform .. " follower" .. (name and ": " .. name or ""))
+    local l = lines[platform]
+    if not l or now() - l.last > FOLLOW_GAP * 1000 or not l.channel:is_valid() then
+        l = post("New " .. platform .. " follower" .. (name and ": " .. name or ""))
+        lines[platform] = l
+        if not l then return end
+        l.count, l.latest = 0, {}
+    end
+    l.last, l.count = now(), l.count + 1
+    table.insert(l.latest, name or "someone")
+    if #l.latest > FOLLOW_NAMES then table.remove(l.latest, 1) end
+    if l.count > 1 then
+        set_text(l, l.count .. " new " .. platform .. " followers"
+            .. (l.count > FOLLOW_NAMES and ", latest " .. FOLLOW_NAMES or "") .. ": " .. table.concat(l.latest, ", "))
+    end
 end
 
 local function on_text(data)

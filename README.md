@@ -7,7 +7,9 @@ messages in your own channel's tab, which only you can see. Countdowns tick down
 - `Ad break running · 1:12 left`, then `Ad break over`. A snooze turns the warning into `Ad break snoozed`.
 - `Hype train level 2 · 45% · 3:21 left` (new line per level), then `Hype train ended at level 2`
 
-- `New Twitch follower: Ann` and `New Kick follower: Bob`
+- `New Twitch follower: Ann` and `New Kick follower: Bob`. Follows within 10 seconds of the last one on the
+  same platform share a line: `2 new Twitch followers: Ann, Cat`. Past 5, the count goes on and only the latest names
+  show: `12 new Twitch followers, latest 5: Dan, Eve, Fay, Gus, Hal`
 - `Moltorino.bot: connected to Streamer.bot` when Moltorino starts, and again whenever the connection drops or returns.
 
 ## Install
@@ -29,7 +31,7 @@ messages in your own channel's tab, which only you can see. Countdowns tick down
 
 - Checked against Moltorino source `5af39aa` (2026-12-21): a Chatterino7 fork, plugins compiled in by default but
   off in settings; `ws://` is accepted with the Network permission; no `os` library in the sandbox.
-- `WARN_AT` at the top of `moltorino-bot/init.lua` sets which minutes get a warning.
+- `WARN_AT` at the top of `moltorino-bot/init.lua` sets which minutes get a warning, and `FOLLOW_GAP` how close together follows must be to share a line. `FOLLOW_NAMES` is how many names that line shows.
 - Hype train field names come from @streamerbot/client 2.0.2 types; not yet seen in a real payload. Without the
   expected fields the plugin only posts "Hype train started".
 - Lines are replaced in place, so they scroll away with chat like any other message.
