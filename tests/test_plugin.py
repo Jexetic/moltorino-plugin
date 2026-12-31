@@ -1,9 +1,9 @@
-"""Runs ad-warnings/init.lua in real Lua 5.4 against a fake Moltorino `c2` API and mock Streamer.bot
+"""Runs moltorino-bot/init.lua in real Lua 5.4 against a fake Moltorino `c2` API and mock Streamer.bot
 messages. Needs: pip install lupa.  Run: python3 test_plugin.py"""
 import datetime, json, pathlib
 from lupa.lua54 import LuaRuntime
 
-SRC = (pathlib.Path(__file__).parent.parent / "ad-warnings" / "init.lua").read_text(encoding="utf-8")
+SRC = (pathlib.Path(__file__).parent.parent / "moltorino-bot" / "init.lua").read_text(encoding="utf-8")
 
 NOW = int(datetime.datetime(2026, 12, 30, 20, tzinfo=datetime.timezone.utc).timestamp() * 1000)
 iso = lambda s: datetime.datetime.fromtimestamp(NOW / 1000 + s, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.0000000Z')
@@ -53,7 +53,7 @@ def start(channel_open=True):
       testctx = { channel = chan }''')
     lua.execute(SRC)
     t.recv = lambda m: t.sockets[-1][1].on_text(json.dumps(m))
-    t.status = lambda: (t.commands["/adwarnings"](g.testctx), t.chat.pop())[1]
+    t.status = lambda: (t.commands["/moltorinobot"](g.testctx), t.chat.pop())[1]
     def run(seconds):  # advance the clock, firing timers in order
         end = t.clock + seconds * 1000
         while (due := [x for x in t.timers if x[0] <= end]):
@@ -77,13 +77,13 @@ t = start()
 assert t.sockets[0][0] == "ws://127.0.0.1:8080/" and "connecting" in t.status() and not t.chat
 t.recv({"request": "Hello", "info": {}})
 sub = json.loads(t.sent[0]); assert sub["request"] == "Subscribe" and sub["events"]["General"] == ["Custom"], sub
-assert t.chat == ["Ad warnings: connected to Streamer.bot"]
-assert t.status() == "Ad warnings: connected to Streamer.bot. Warnings appear in me's chat."
+assert t.chat == ["Moltorino.bot: connected to Streamer.bot"]
+assert t.status() == "Moltorino.bot: connected to Streamer.bot. Warnings appear in me's chat."
 t.sockets[-1][1].on_close(); assert "not connected" in t.status()
-lost = "Ad warnings: not connected to Streamer.bot (retrying every 5 seconds)"
+lost = "Moltorino.bot: not connected to Streamer.bot (retrying every 5 seconds)"
 t.run(5); assert len(t.sockets) == 2
 t.sockets[-1][1].on_close(); t.run(5); assert t.chat[1:] == [lost]  # said once, not on every retry
-t.recv({"request": "Hello"}); assert t.chat[1:] == [lost, "Ad warnings: connected to Streamer.bot"]
+t.recv({"request": "Hello"}); assert t.chat[1:] == [lost, "Moltorino.bot: connected to Streamer.bot"]
 t.recv({"request": "Hello", "authentication": {"salt": "a", "challenge": "b"}}); assert "password" in t.status()
 
 # an ad from the first warning to the end
@@ -132,7 +132,7 @@ assert t.chat == ["New Twitch follower: Ann", "New Kick follower: Bob", "New Twi
 
 # connected before the channel's tab is open: the status waits for it
 t = start(channel_open=False); t.recv({"request": "Hello"}); t.run(3); assert not t.chat
-t.open_channel(); t.run(5); assert t.chat == ["Ad warnings: connected to Streamer.bot"] and not t.timers
+t.open_channel(); t.run(5); assert t.chat == ["Moltorino.bot: connected to Streamer.bot"] and not t.timers
 
 # own channel not open
 t = start(channel_open=False); t.recv(upcoming(5, 300)); t.recv(train("Start")); assert not t.chat and len(t.logs) == 2
