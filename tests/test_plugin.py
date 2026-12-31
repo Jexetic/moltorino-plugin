@@ -79,6 +79,7 @@ t.recv({"request": "Hello", "info": {}})
 sub = json.loads(t.sent[0]); assert sub["request"] == "Subscribe" and sub["events"]["General"] == ["Custom"], sub
 assert t.chat == ["Moltorino.bot: connected to Streamer.bot"]
 assert t.status() == "Moltorino.bot: connected to Streamer.bot. Warnings appear in me's chat."
+assert set(t.commands) == {"/moltorinobot", "/sbot", "/streamerbot"} and len(set(t.commands.values())) == 1
 t.sockets[-1][1].on_close(); assert "not connected" in t.status()
 lost = "Moltorino.bot: not connected to Streamer.bot (retrying every 5 seconds)"
 t.run(5); assert len(t.sockets) == 2

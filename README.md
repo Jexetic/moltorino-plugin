@@ -16,7 +16,7 @@ messages in your own channel's tab, which only you can see. Countdowns tick down
 2. Unzip [`moltorino-bot.zip`](moltorino-bot.zip) into that folder, so you have `Plugins\moltorino-bot\init.lua`.
 3. If you had the old **Ad warnings** version, delete `Plugins\ad-warnings`, or every line will post twice.
 4. Restart Moltorino, go back to **Settings → Plugins** and enable **Moltorino.bot**.
-5. Your chat should show `Moltorino.bot: connected to Streamer.bot`. If nothing appears, type `/moltorinobot` in any chat to see why.
+5. Your chat should show `Moltorino.bot: connected to Streamer.bot`. If nothing appears, type `/moltorinobot`, `/sbot` or `/streamerbot` in any chat to see why.
 
 ## What it needs
 

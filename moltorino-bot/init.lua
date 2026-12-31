@@ -227,10 +227,14 @@ local function connect()
     })
 end
 
-c2.register_command("/moltorinobot", function(ctx)
+local function show_status(ctx)
     local where = my_channel() and "Warnings appear in " .. c2.current_account():login() .. "'s chat."
         or "Your own channel is not open in Moltorino, so warnings have nowhere to appear."
     ctx.channel:add_system_message("Moltorino.bot: " .. status .. ". " .. where)
-end)
+end
+
+for _, name in ipairs({ "/moltorinobot", "/sbot", "/streamerbot" }) do
+    c2.register_command(name, show_status)
+end
 
 connect()
