@@ -127,10 +127,18 @@ t.recv(train("End", data={})); assert len(t.chat) == 4
 
 # follows: documented Twitch and Kick payloads, the client library's Twitch one, and an empty one
 t = start(); follow = lambda source, d: t.recv({"event": {"source": source, "type": "Follow"}, "data": d})
-follow("Twitch", {"targetUser": {"id": "1", "login": "ann", "name": "Ann"}, "followedAt": "x"})
-follow("Kick", {"user": {"id": "1", "login": "bob", "name": "Bob"}, "timestamp": "x"})
-follow("Twitch", {"user_id": "1", "user_login": "cat", "user_name": "Cat"}); follow("Twitch", {})
+follow("Twitch", {"targetUser": {"id": "1", "login": "ann", "name": "Ann"}, "followedAt": "x"}); t.run(11)
+follow("Kick", {"user": {"id": "1", "login": "bob", "name": "Bob"}, "timestamp": "x"}); t.run(11)
+follow("Twitch", {"user_id": "1", "user_login": "cat", "user_name": "Cat"}); t.run(11); follow("Twitch", {})
 assert t.chat == ["New Twitch follower: Ann", "New Kick follower: Bob", "New Twitch follower: Cat", "New Twitch follower"], t.chat
+
+# follows within 10 seconds of each other share a line, even with another line posted in between
+t = start(); follow("Twitch", {"user_name": "Ann"}); t.run(8); follow("Twitch", {"user_name": "Cat"})
+assert t.chat == ["2 new followers · Twitch: Ann, Cat"], t.chat
+t.recv(train("Start", data={})); t.run(8); follow("Kick", {"user": {"name": "Bob"}}); follow("Twitch", {})
+four = "4 new followers · Twitch: Ann, Cat, someone · Kick: Bob"
+assert t.chat == [four, "Hype train started"], t.chat
+t.run(11); follow("Twitch", {"user_name": "Dan"}); assert t.chat == [four, "Hype train started", "New Twitch follower: Dan"]
 
 # connected before the channel's tab is open: the status waits for it
 t = start(channel_open=False); t.recv({"request": "Hello"}); t.run(3); assert not t.chat

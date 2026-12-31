@@ -6,6 +6,7 @@ local json = require("chatterino.json")
 
 local URL = "ws://127.0.0.1:8080/"
 local WARN_AT = { [5] = true, [1] = true } -- Streamer.bot warns at 5, 4, 3, 2 and 1 min
+local FOLLOW_GAP = 10 -- a follow within this many seconds of the last one joins its line
 
 local ws -- keep a reference: the socket closes when it is garbage collected
 local status = "connecting to Streamer.bot"
@@ -28,7 +29,7 @@ local function mmss(ms)
     return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 
-local lines = {} -- the latest "ad" and "train" chat lines, which can still change
+local lines = {} -- the latest "ad", "train" and "follow" chat lines, which can still change
 
 -- Looks like Moltorino's own system messages. (add_system_message can't be used: it doesn't
 -- return the message, and only a message we hold can be replaced.)
@@ -165,9 +166,25 @@ local function hype_train(type, d)
 end
 
 -- The docs give targetUser (Twitch) and user (Kick); Streamer.bot's client library gives user_name (Twitch).
+-- Follows in quick succession share one line, updated in place.
 local function follow(platform, d)
     local name = d.user_name or (d.targetUser or d.user or {}).name
-    post("New " .. platform .. " follower" .. (name and ": " .. name or ""))
+    local l = lines.follow
+    if not l or now() - l.last > FOLLOW_GAP * 1000 or not l.channel:is_valid() then
+        l = post("New " .. platform .. " follower" .. (name and ": " .. name or ""))
+        lines.follow = l
+        if not l then return end
+        l.count, l.names = 0, { Twitch = {}, Kick = {} }
+    end
+    l.last, l.count = now(), l.count + 1
+    table.insert(l.names[platform], name or "someone")
+    if l.count == 1 then return end
+
+    local text = l.count .. " new followers"
+    for _, p in ipairs({ "Twitch", "Kick" }) do
+        if #l.names[p] > 0 then text = text .. " · " .. p .. ": " .. table.concat(l.names[p], ", ") end
+    end
+    set_text(l, text)
 end
 
 local function on_text(data)
